@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Подарки к Новому Году ✨</title>
+<style>
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(180deg,#fdf6f9 0%,#eaf9f6 100%);color:#444}
+.container{max-width:760px;margin:40px auto;padding:24px;background:#ffffffcc;border-radius:20px;box-shadow:0 0 30px rgba(255,182,193,.3);position:relative}
+.container::before{content:"";position:absolute;top:-10px;left:-10px;right:-10px;bottom:-10px;border-radius:28px;padding:4px;background:repeating-linear-gradient(90deg,#f8c8dc 0 20px,#c8e6c9 20px 40px,#ffe5b4 40px 60px,#b3e5fc 60px 80px);z-index:-1;animation:lights 4s linear infinite}
+@keyframes lights{0%{filter:brightness(.9)}50%{filter:brightness(1.2)}100%{filter:brightness(.9)}}
+.container::after{content:"";position:absolute;top:-18px;left:-18px;width:20px;height:20px;border-radius:50%;background:#f8c8dc;box-shadow:740px 0 #c8e6c9,0 460px #ffe5b4,740px 460px #b3e5fc;animation:bulbs 2s ease-in-out infinite alternate}
+@keyframes bulbs{from{filter:brightness(.8)}to{filter:brightness(1.3)}}
+h2{text-align:center;font-size:32px;color:#f48fb1;font-weight:bold;margin-bottom:16px}
+h2::before,h2::after{content:"🌸✨🎁";margin:0 8px}
+p{line-height:1.7;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.gift-btn{padding:14px;border-radius:14px;border:none;background:linear-gradient(180deg,#f8c8dc 0%,#f48fb1 100%);color:#fff;font-weight:bold;cursor:pointer;box-shadow:0 6px 18px rgba(244,143,177,.4);transition:.3s}
+.gift-btn:hover{background:linear-gradient(180deg,#ffe5b4 0%,#f8c8dc 100%);box-shadow:0 0 20px #ffe5b4;transform:scale(1.05)}
+.gift-btn[disabled]{background:#ddd;color:#555;opacity:.9;cursor:not-allowed;box-shadow:none}
+.lock-banner{margin-top:12px;padding:10px;background:#f8c8dc55;border-radius:10px;font-size:14px}
+.modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,.5)}
+.modal-content{background:#fffbea;margin:15% auto;padding:20px;border-radius:16px;width:80%;max-width:500px;font-size:17px;line-height:1.8;border:2px dashed #f8c8dc}
+.close{float:right;font-size:24px;font-weight:bold;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Дорогие друзья!</h2>
+<p>Сегодня у меня отличное настроение, и я решил(а) порадовать вас подарком 🎁</p>
+<p>✨ Выберите свой подарок! Каждая кнопка — это особенный сюрприз. Просто нажмите на номер и откройте подарок.</p>
+<p>🎁 Каждый подарок доступен только один раз для одного человека. После открытия он больше не будет доступен — сделайте скриншот для подтверждения.</p>
+<p>💌 И самое главное — с каждым подарком вас ждёт персональное пожелание от меня.</p>
+<div id="lockBanner" class="lock-banner" style="display:none;"></div>
+<div class="grid" id="giftGrid"></div>
+<div id="giftModal" class="modal">
+<div class="modal-content">
+<span id="closeModal" class="close">&times;</span>
+<p id="giftText"></p>
+</div>
+</div>
+</div>
+<script>
+const messages={
+1:"Желаю вам уверенности и радости на каждом шагу. Пусть удача будет вашим спутником и поможет принимать смелые решения. Сегодня у вас есть возможность инвестировать вместе со мной и получить двойную прибыль — мой подарок для вас. Пусть этот день станет началом больших побед и новых горизонтов!",
+2:"Желаю тепла и поддержки от близких, чтобы каждый момент был наполнен гармонией и вдохновением. Сегодня мы можем инвестировать вместе и вы получите прибыль без моей комиссии — мой сюрприз для вас. Пусть этот день принесёт счастье и новые возможности, меняющие жизнь!",
+3:"Желаю роста и уверенности в будущем, чтобы каждый шаг укреплял вашу силу и решимость. Сегодня вы можете вложить средства со скидкой 10% — мой подарок для вас. Пусть этот день станет шагом к реализации желаний и достижению целей!",
+4:"Желаю вдохновения в неожиданные моменты, превращая обычные вещи в яркие истории. Сегодня я дарю стратегию «Миллионер» — шанс при минимальном депозите получить высокую доходность. Пусть этот день станет началом больших достижений и уверенного движения вперёд!",
+5:"Желаю смелости и энергии для покорения новых вершин и чтобы не бояться изменений. Сегодня вы можете инвестировать со мной и получить двойную прибыль. Пусть этот день принесёт радость достижений и уверенность в своих силах!",
+6:"Желаю гармонии и спокойствия, чтобы каждый момент приносил удовольствие и уверенность. Сегодня вы можете инвестировать вместе со мной и получить прибыль без комиссии — мой подарок для вас. Пусть этот день будет наполнен миром, радостью и новыми возможностями!",
+7:"Желаю неиссякаемой энергии и силы, чтобы движение вперёд приносило радость и уверенность. Сегодня вы можете инвестировать и получить 10% скидку на депозит. Пусть этот день станет шагом к здоровью, успеху и новым достижениям!",
+8:"Желаю крепкого здоровья и частых улыбок, чтобы каждый день был светлым. Сегодня я дарю стратегию «Миллионер» — шанс при минимальном депозите получить высокий доход. Пусть этот день принесёт счастье, благополучие и уверенность в будущем!",
+9:"Желаю открытий и новых горизонтов, чтобы жизнь приносила вдохновение и радость. Сегодня вы можете инвестировать вместе со мной и получить двойную прибыль. Пусть этот день станет началом замечательных путешествий и новых побед!",
+10:"Желаю творчества и вдохновения, чтобы каждая идея превращалась в красивый результат. Сегодня мы можем инвестировать вместе и получить прибыль без комиссии. Пусть этот день станет источником успеха и новых достижений!",
+11:"Желаю новых возможностей и веры в их реализацию, чтобы каждый шаг был осознанным и сильным. Сегодня у вас есть шанс вложить средства со скидкой 10% — мой подарок для вас. Пусть этот день принесёт перспективы и уверенность в будущем!",
+12:"Желаю смелости и решимости, чтобы мечты превращались в реальность. Сегодня я дарю стратегию «Миллионер» — возможность при минимальном депозите получить высокий доход. Пусть этот день станет шагом к большим победам и новым достижениям!",
+13:"Желаю радости в общении и поддержки, чтобы каждый день был наполнен теплом и дружбой. Сегодня вы можете инвестировать вместе со мной и получить двойную прибыль. Пусть этот день принесёт счастье и уверенность в будущем!",
+14:"Желаю мотивации и вдохновения для движения вперёд и достижения новых вершин. Сегодня мы можем инвестировать вместе и получить прибыль без комиссии. Пусть этот день станет началом ярких достижений и радостных событий!",
+15:"Желаю крепких связей и новых знакомств, которые приносят радость и поддержку. Сегодня вы можете инвестировать со скидкой 10% на депозит. Пусть этот день станет шагом к успеху и новым возможностям!",
+16:"Желаю ясности мысли и уверенности при принятии решений. Пусть каждый новый день приносит понимание и светлые идеи. Сегодня вы можете вложить средства и получить прибыль — мой подарок для вас. Пусть этот день станет началом успешного пути!",
+17:"Желаю терпения и настойчивости, чтобы преодолевать любые препятствия. Сегодня мы можем инвестировать вместе и получить повышенную доходность. Пусть этот день станет шагом к вашим мечтам!",
+18:"Желаю любви и уважения в вашем окружении, чтобы каждый момент был наполнен поддержкой и пониманием. Сегодня вы можете вложить средства с бонусом — мой подарок для вас. Пусть этот день принесёт радость и гармонию в жизни!",
+19:"Желаю позитива и оптимизма, чтобы каждый день был наполнен яркими моментами. Сегодня мы можем инвестировать вместе и получить прибыль без расходов. Пусть этот день станет началом светлого будущего!",
+20:"Желаю силы духа и веры в себя, чтобы реализовать все мечты. Сегодня у вас есть возможность вложить средства с гарантированным доходом — мой подарок для вас. Пусть этот день станет началом больших достижений!"
+};
+
+let openedGiftNumber=localStorage.getItem("openedGift");
+const grid=document.getElementById("giftGrid");
+const lockBanner=document.getElementById("lockBanner");
+
+for(let i=1;i<=20;i++){
+  const btn=document.createElement("button");
+  btn.className="gift-btn";
+  btn.textContent=`ПОДАРОК ${i}`;
+  btn.dataset.num=i;
+
+  btn.onclick=()=>{
+    if(!openedGiftNumber){
+      openedGiftNumber=i;
+      localStorage.setItem("openedGift",i);
+      showMessage(i);
+      disableOthers(i);
+    }else if(Number(openedGiftNumber)===i){
+      showMessage(i);
+    }else{
+      alert("Вы уже открыли свой подарок. Остальные недоступны.");
+    }
+  };
+
+  grid.appendChild(btn);
+}
+
+function showMessage(num){
+  document.getElementById("giftText").textContent=messages[num];
+  document.getElementById("giftModal").style.display="block";
+  lockBanner.style.display="block";
+  lockBanner.textContent=`Вы открыли: ПОДАРОК ${num}. Можно посмотреть снова в любое время.`;
+}
+
+function disableOthers(num){
+  document.querySelectorAll(".gift-btn").forEach(btn=>{if(Number(btn.dataset.num)!==num)btn.disabled=true})
+}
+
+document.getElementById("closeModal").onclick=()=>{document.getElementById("giftModal").style.display="none"};
+</script>
+</body>
+</html>
